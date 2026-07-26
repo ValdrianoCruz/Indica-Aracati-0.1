@@ -19,34 +19,11 @@ import {
 import { Professional, DenounceReason } from './types';
 
 export default function App() {
-  const [adSenseLoaded, setAdSenseLoaded] = useState(false);
-
-  // Load real Google AdSense script dynamically for web revenue generation
-  useEffect(() => {
-    try {
-      const script = document.createElement("script");
-      script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8462146539404027";
-      script.async = true;
-      script.crossOrigin = "anonymous";
-      script.onload = () => {
-        setAdSenseLoaded(true);
-        try {
-          ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-        } catch (e) {
-          console.warn("AdSense push warning:", e);
-        }
-      };
-      script.onerror = () => {
-        console.warn("Coult not load AdSense script");
-      };
-      document.head.appendChild(script);
-    } catch (err) {
-      console.error("AdSense setup failed:", err);
-    }
-  }, []);
-
   // Screen routing state: 'Home' or 'Cadastro'
   const [currentScreen, setCurrentScreen] = useState<'Home' | 'Cadastro'>('Home');
+
+  // Privacy Policy display trigger
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
 
   // Hardcoded real starting professionals as specified
   const initialProfessionals: Professional[] = [];
@@ -513,169 +490,151 @@ export default function App() {
 
         {/* Dynamic header conditional based on visual screen level */}
         {currentScreen === 'Home' ? (
-          /* Main Screen Header: Laranja #FF6B00, altura 80px. TEXTO "INDICA ARACATI" cor branca, tam 24, negrito, centralizado */
-          <header id="screen-home-header" className="h-[80px] bg-[#FF6B00] flex items-center justify-between px-4 shrink-0 shadow-xs relative">
-            <div className="w-8"></div> {/* Symmetry spaceholder */}
-            <h1 className="text-white text-[24px] font-bold tracking-wider text-center flex-1 uppercase">
+          /* Main Screen Header: Standard mobile app bar size, scaled for density */
+          <header id="screen-home-header" className="h-[54px] bg-[#FF6B00] flex items-center justify-between px-3.5 shrink-0 shadow-xs relative">
+            <div className="w-7"></div>
+            <h1 className="text-white text-[18px] font-extrabold tracking-wider text-center flex-1 uppercase">
               INDICA ARACATI
             </h1>
             <button
               onClick={() => setShowScamWarning(true)}
-              className="p-1.5 rounded-full bg-orange-700/20 hover:bg-orange-800/30 text-white transition-all cursor-pointer"
-              title="Aviso contra golpes e ligar dicas"
+              className="p-1 rounded-full bg-orange-700/20 hover:bg-orange-800/30 text-white transition-all cursor-pointer"
+              title="Aviso contra golpes e dicas"
             >
-              <ShieldAlert className="w-5.5 h-5.5" />
+              <ShieldAlert className="w-5 h-5" />
             </button>
           </header>
         ) : (
-          /* Cadastro Screen Header: Laranja #FF6B00 com texto "Cadastro de Profissional" + botão voltar */
-          <header id="screen-cadastro-header" className="h-[80px] bg-[#FF6B00] flex items-center justify-between px-4 shrink-0 shadow-xs">
+          /* Cadastro Screen Header */
+          <header id="screen-cadastro-header" className="h-[54px] bg-[#FF6B00] flex items-center justify-between px-3.5 shrink-0 shadow-xs">
             <button
               onClick={() => { setCurrentScreen('Home'); setFormError(null); }}
-              className="flex items-center justify-center p-2 text-white hover:bg-orange-600 rounded-full transition-colors cursor-pointer"
+              className="flex items-center justify-center p-1 text-white hover:bg-orange-600 rounded-full transition-colors cursor-pointer"
               aria-label="Voltar para tela inicial"
             >
-              <ArrowLeft className="w-6 h-6" />
+              <ArrowLeft className="w-5 h-5" />
             </button>
-            <h1 className="text-white text-[19px] sm:text-[21px] font-bold tracking-wide text-center uppercase flex-1 mr-6">
+            <h1 className="text-white text-[16px] font-bold tracking-wide text-center uppercase flex-1 mr-5">
               Cadastro de Profissional
             </h1>
           </header>
         )}
-
-        {/* Sub-header offline/security active tag status */}
-        <div className="bg-orange-50 border-b border-orange-100 px-4 py-1 flex items-center justify-center shrink-0">
-          <span className="w-2 h-2 rounded-full bg-green-500 animate-ping mr-2"></span>
-          <p className="text-[11px] font-bold text-orange-950 uppercase tracking-wider">
-            Canal de Recomendação Livre de Golpes 🇧🇷
-          </p>
-        </div>
 
         {/* APP MAIN BODY CONTENT SWITCH */}
         <div className="flex-1 overflow-y-auto flex flex-col bg-white">
           
           {currentScreen === 'Home' ? (
             /* ==================== SCREEN 1: INDEX TELA INICIAL ==================== */
-            <div className="flex-1 flex flex-col px-4 py-[15px]">
+            <div className="flex-1 flex flex-col px-3 py-2.5">
               
-              {/* Espaçamento 15px is automatically native to layout container */}
-
-              {/* Botão principal: "QUERO ME CADASTRAR - 100% GRÁTIS", cor fundo #FF6B00FF, cor texto branco, largura 90% (w-11/12), altura 50px, cantos arredondados 10px */}
-              <div className="flex justify-center w-full mb-3.5 shrink-0">
+              {/* Botão principal: "QUERO ME CADASTRAR - 100% GRÁTIS", cor fundo #FF6B00, altura 38px */}
+              <div className="flex justify-center w-full mb-2 shrink-0">
                 <button
                   id="btn-register-action"
                   onClick={handleOpenCadastro}
-                  className="w-[90%] h-[50px] bg-[#FF6B00] hover:bg-orange-600 active:scale-[0.98] text-white font-extrabold text-[13px] sm:text-[14px] rounded-[10px] tracking-wide shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-center"
+                  className="w-full h-[38px] bg-[#FF6B00] hover:bg-orange-600 active:scale-[0.98] text-white font-extrabold text-[12.5px] rounded-md tracking-wide shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer text-center uppercase"
                 >
-                  <Mail className="w-4 h-4 shrink-0" />
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
                   <span>QUERO ME CADASTRAR - 100% GRÁTIS</span>
                 </button>
               </div>
 
-              {/* Extra Senior Advisory support helper to assist readability */}
-              <div className="bg-orange-50/60 p-2.5 rounded-lg border border-orange-100 flex items-start gap-2 text-[12px] text-orange-900 leading-snug mb-3">
-                <Info className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+              {/* Extra Senior Advisory support helper */}
+              <div className="bg-orange-50/60 p-1.5 px-2.5 rounded-md border border-orange-100 flex items-center gap-1.5 text-[11px] text-orange-900 leading-tight mb-2">
+                <Info className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
                 <p>
-                  <strong>Dica:</strong> Toque no botão verde <strong className="text-green-700 font-bold">Chamar no WhatsApp</strong> para abrir sua conversa imediatamente.
+                  <strong>Dica:</strong> Toque em <strong className="text-green-700 font-bold">Chamar no WhatsApp</strong> para conversar na hora.
                 </p>
               </div>
 
               {/* Filter tools: Dynamic searching */}
-              <div className="bg-gray-50 border border-gray-150 rounded-lg p-2.5 mb-4">
-                <div className="flex items-center bg-white border border-gray-300 rounded-md px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-orange-500">
-                  <Search className="text-gray-400 w-4 h-4 mr-2" />
+              <div className="bg-gray-50 border border-gray-200 rounded-md p-1.5 mb-2.5">
+                <div className="flex items-center bg-white border border-gray-300 rounded px-2 py-1 focus-within:ring-1 focus-within:ring-orange-500">
+                  <Search className="text-gray-400 w-3.5 h-3.5 mr-1.5 shrink-0" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Filtrar por nome, profissão ou bairro..."
-                    className="bg-transparent border-0 outline-none w-full text-[13px] text-gray-800"
+                    className="bg-transparent border-0 outline-none w-full text-[12px] text-gray-800"
                   />
                   {searchTerm && (
                     <button onClick={() => setSearchTerm('')} className="p-0.5 hover:bg-gray-100 rounded-full">
-                      <X className="w-3.5 h-3.5 text-gray-400" />
+                      <X className="w-3 h-3 text-gray-400" />
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Rótulo: "Profissionais em destaque:", tamanho 18, negrito, cor #333333 */}
-              <div className="mb-3 flex justify-between items-center shrink-0 px-1">
-                <h2 className="text-[17px] sm:text-[18px] font-bold text-[#333333]">
-                  Profissionais em destaque:
+              {/* Rótulo: "Profissionais em destaque:" */}
+              <div className="mb-2 flex justify-between items-center shrink-0 px-0.5">
+                <h2 className="text-[13.5px] font-bold text-gray-800">
+                  Catálogo de Profissionais:
                 </h2>
-                <span className="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold">
-                  {filteredProfessionals.length} perfis
+                <span className="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded font-bold">
+                  {filteredProfessionals.length} cadastrados
                 </span>
               </div>
 
               {/* PROFESSIONALS DYNAMIC CARDS CONTAINER */}
-              <div className="flex flex-col gap-3.5 w-full">
+              <div className="flex flex-col gap-2 w-full">
                 {filteredProfessionals.length > 0 ? (
                   filteredProfessionals.map((prof) => (
-                    /* General style: Borda cinza claro #E0E0E0, cantos 8px, largura 90% (w-[90%]), padding 15px */
+                    /* Compact, standardized catalog card layout */
                     <div
                       key={prof.id}
                       id={`card-${prof.id}`}
-                      className={`w-[90%] mx-auto bg-white border-2 rounded-[8px] p-[15px] shadow-sm relative transition-shadow ${
-                        prof.isNew ? 'border-[#4CAF50] bg-green-50/10' : 'border-[#E0E0E0]'
+                      className={`w-full bg-white border rounded-md p-2.5 shadow-2xs relative transition-all ${
+                        prof.isNew ? 'border-[#4CAF50] bg-green-50/10' : 'border-gray-200'
                       }`}
                     >
-                      {/* Top Tag badges */}
-                      <div className="absolute top-2.5 right-3 flex items-center gap-1.5">
-                        <span className="bg-slate-100 text-slate-500 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">
-                          RECOMENDADO
-                        </span>
-                      </div>
-
-                      {/* Rótulo 1: "[Nome] - [Profissão]" tamanho 16, negrito, cor #000000 */}
-                      <div className="pr-16 leading-snug">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <p className="text-[16px] font-bold text-black">
+                      {/* Top Header Row */}
+                      <div className="flex items-start justify-between gap-1.5 mb-0.5">
+                        <div className="flex flex-wrap items-center gap-1 leading-snug">
+                          <p className="text-[13.5px] font-bold text-gray-900">
                             {prof.name} - {prof.occupation}
                           </p>
                           {prof.registrationCode && (
-                            <span className="text-[11px] font-extrabold uppercase bg-orange-100 text-[#FF6B00] border border-orange-200 px-1.5 py-0.5 rounded tracking-wide whitespace-nowrap">
+                            <span className="text-[9.5px] font-extrabold uppercase bg-orange-100 text-[#FF6B00] border border-orange-200 px-1 py-0.2 rounded tracking-wide whitespace-nowrap">
                               Nº {prof.registrationCode}
                             </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Rótulo 2: "⭐ 4.8 | 15 avaliações | [Bairro]" tamanho 14, cor #666666 */}
-                      <p className="text-[14px] text-[#666666] mt-1 mb-3.5 leading-none flex items-center gap-1 flex-wrap">
-                        <span className="text-yellow-500 font-extrabold">⭐</span>
-                        <span className="font-bold text-gray-800">{prof.rating}</span>
-                        <span className="text-gray-300">|</span>
+                      {/* Rótulo 2: ⭐ 4.8 • 15 avaliações • Bairro */}
+                      <p className="text-[11.5px] text-gray-600 mb-2 leading-tight flex items-center gap-1 flex-wrap">
+                        <span className="text-yellow-500 font-bold">⭐ {prof.rating}</span>
+                        <span className="text-gray-300">•</span>
                         <span>{prof.reviewsCount} avaliações</span>
-                        <span className="text-gray-300">|</span>
-                        <span className="font-bold text-orange-700 bg-orange-50 px-1.5 rounded">{prof.location}</span>
+                        <span className="text-gray-300">•</span>
+                        <span className="font-semibold text-orange-800 bg-orange-50 px-1 py-0.2 rounded text-[10.5px]">{prof.location}</span>
                       </p>
 
                       {/* Action buttons list */}
-                      <div className="space-y-2 select-none">
-                        {/* Botão 1: "Chamar no WhatsApp" cor fundo #25D366FF, cor texto branco, largura 100%, altura 45px */}
+                      <div className="space-y-1 select-none">
+                        {/* Botão 1: "Chamar no WhatsApp" */}
                         <button
                           onClick={() => handleWhatsAppRedirect(prof)}
-                          className="w-full h-[45px] bg-[#25D366] hover:bg-green-600 text-white font-bold rounded text-[13.5px] uppercase tracking-wide flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                          className="w-full h-[34px] bg-[#25D366] hover:bg-green-600 text-white font-bold rounded text-[12px] uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all active:scale-[0.99] cursor-pointer shadow-2xs"
                         >
-                          <Phone className="w-4.5 h-4.5 shrink-0 fill-current" />
+                          <Phone className="w-3.5 h-3.5 shrink-0 fill-current" />
                           <span>Chamar no WhatsApp</span>
                         </button>
 
-                        <div className="flex justify-between items-center w-full">
-                          {/* Botão 2: "⭐ Avaliar [Nome]" cor fundo #FFA500FF, cor texto branco, largura 48%, altura 40px */}
+                        <div className="grid grid-cols-2 gap-1.5 w-full">
+                          {/* Botão 2: "⭐ Avaliar" */}
                           <button
                             onClick={() => handleRateProfessional(prof)}
-                            className="w-[48%] h-[40px] bg-[#FFA500] hover:bg-amber-600 text-white text-[12px] flex items-center justify-center rounded font-bold cursor-pointer transition-colors"
+                            className="h-[30px] bg-[#FFA500] hover:bg-amber-600 text-white text-[10.5px] flex items-center justify-center rounded font-bold cursor-pointer transition-colors px-1"
                           >
                             <span className="truncate">⭐ Avaliar {prof.name.split(' ')[0]}</span>
                           </button>
 
-                          {/* Botão 3: "⚠️ Denunciar" cor fundo #D32F2FFF, cor texto branco, largura 48%, altura 40px */}
+                          {/* Botão 3: "⚠️ Denunciar" */}
                           <button
                             onClick={() => handleDenounceClick(prof)}
-                            className="w-[48%] h-[40px] bg-[#D32F2F] hover:bg-red-700 text-white text-[12px] flex items-center justify-center rounded font-bold cursor-pointer transition-colors"
+                            className="h-[30px] bg-[#D32F2F] hover:bg-red-700 text-white text-[10.5px] flex items-center justify-center rounded font-bold cursor-pointer transition-colors px-1"
                           >
                             <span>⚠️ Denunciar</span>
                           </button>
@@ -822,64 +781,38 @@ export default function App() {
         {/* BOTTOM FIXED AREA (Consolidated design layout for high density viewports) */}
         <footer className="shrink-0 bg-white border-t border-gray-200 z-10 shadow-lg">
           
-          {/* RODAPÉ DE SUPORTE - 3 BOTÕES LADO A LADO (above AdMob):
-              Linha com 3 botões pequenos, largura 30% cada */}
-          <div className="flex justify-between px-2 py-2 gap-1 bg-white select-none">
-            {/* 1. Botão "💬 Sugestões" cor #2196F3, texto branco */}
+          {/* RODAPÉ DE SUPORTE - 2 BOTÕES LADO A LADO */}
+          <div className="flex justify-between px-2.5 py-1.5 gap-2 bg-white select-none">
+            {/* 1. Botão "💬 Sugestões" com cor única e diferenciada (#4F46E5) */}
             <button
               id="btn-footer-suggest"
               onClick={handleSuggestions}
-              className="w-[32%] h-[45px] bg-[#2196F3] hover:bg-blue-600 text-white text-[10px] flex items-center justify-center rounded text-center leading-none px-1 font-bold cursor-pointer transition-colors"
+              className="w-[48%] h-[30px] bg-[#4F46E5] hover:bg-indigo-700 text-white text-[9.5px] flex items-center justify-center rounded text-center leading-tight px-1 font-bold cursor-pointer transition-colors"
             >
               💬 Sugestões
             </button>
 
-            {/* 2. Botão "🛡️ Cuidado com Golpes" cor fundo #FF6B00, texto branco */}
+            {/* 2. Botão "🛡️ Cuidado com Golpes" com a mesma cor única e diferenciada (#4F46E5) */}
             <button
               id="btn-footer-scam-tips"
               onClick={() => setShowScamWarning(true)}
-              className="w-[32%] h-[45px] bg-[#FF6B00] hover:bg-orange-600 text-white text-[10px] flex items-center justify-center rounded text-center leading-none px-1 font-bold uppercase cursor-pointer transition-colors"
+              className="w-[48%] h-[30px] bg-[#4F46E5] hover:bg-indigo-700 text-white text-[9.5px] flex items-center justify-center rounded text-center leading-tight px-1 font-bold uppercase cursor-pointer transition-colors"
             >
               🛡️ Cuidado com Golpes
             </button>
-
-            {/* 3. Botão "⭐ Avaliar o App" cor fundo #4CAF50, texto branco */}
-            <button
-              id="btn-footer-rate-app"
-              onClick={handleRateApp}
-              className="w-[32%] h-[45px] bg-[#4CAF50] hover:bg-green-600 text-white text-[10px] flex items-center justify-center rounded text-center leading-none px-1 font-bold uppercase cursor-pointer transition-colors"
-            >
-              ⭐ Avaliar o App
-            </button>
-          </div>
-
-          {/* REAL GOOGLE ADSENSE/ADMOB REVENUE CODE FOR WEB */}
-          <div className="bg-[#F7F7F7] border-y border-gray-200 select-none flex flex-col items-center justify-center overflow-hidden relative" style={{ minHeight: '52px' }}>
-            <div className="w-full flex justify-center py-1">
-              <ins className="adsbygoogle"
-                   style={{ display: 'inline-block', width: '320px', height: '50px' }}
-                   data-ad-client="ca-pub-8462146539404027"
-                   data-ad-slot="2392078829"
-                   data-full-width-responsive="false"
-              />
-            </div>
-
-            {/* In case of sandbox preview environment where script loads but can't fetch live matches, show active badge for visual context */}
-            <div className="absolute right-2 top-1.5 select-none pointer-events-none text-[6.5px] uppercase font-extrabold bg-[#4CAF50] text-white px-1.5 py-[2px] rounded-xs tracking-wider border border-green-500/20 z-10 scale-90">
-              Anúncio Ativo
-            </div>
-
-            <div className="absolute bottom-[2px] right-2.5 left-2.5 flex justify-between items-center text-[5.8px] font-mono text-[#aaaaaa] pointer-events-none select-none tracking-tight">
-              <span>Google App ID: ca-app-pub-8462146539404027~9486146382</span>
-              <span>Banner ID: ca-app-pub-8462146539404027/2392078829</span>
-            </div>
           </div>
 
           {/* COPYRIGHT AREA */}
-          <div className="py-2.5 bg-white border-t border-gray-100 px-2">
-            <p className="text-[11px] text-[#999999] text-center font-medium leading-none">
-              © 2026 Indica Aracati - Direitos reservados para Valdriano Cruz
+          <div className="py-1.5 bg-white border-t border-gray-100 px-2 flex flex-col items-center justify-center gap-0.5">
+            <p className="text-[10px] text-[#999999] text-center font-medium leading-none">
+              © 2026 Indica Aracati - Direitos reservados para Indica Aracati
             </p>
+            <button
+              onClick={() => setShowPrivacyPolicy(true)}
+              className="text-[10px] text-blue-600 hover:text-blue-800 underline font-semibold cursor-pointer py-0.5"
+            >
+              Política de Privacidade
+            </button>
           </div>
         </footer>
 
@@ -1135,6 +1068,66 @@ export default function App() {
                 className="w-full py-2.5 bg-[#4CAF50] hover:bg-green-600 text-white font-bold text-[13.5px] rounded-lg transition-colors"
               >
                 FECHAR E VER MEU PERFIL
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Política de Privacidade */}
+        {showPrivacyPolicy && (
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-40 animate-fade-in">
+            <div className="bg-white rounded-xl max-w-sm w-[92%] p-5 shadow-2xl border-t-4 border-blue-600 flex flex-col max-h-[85%] animate-scale-up">
+              
+              <div className="flex justify-between items-center mb-3 shrink-0">
+                <div className="flex items-center gap-2 text-blue-700">
+                  <Info className="w-5 h-5 shrink-0" />
+                  <h3 className="text-[16px] font-bold tracking-tight">
+                    Política de Privacidade
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setShowPrivacyPolicy(false)}
+                  className="p-1 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4 text-gray-400" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto pr-1 text-left space-y-3 text-gray-800 text-[12.5px] leading-relaxed">
+                <p className="font-semibold text-gray-600">
+                  Este aplicativo é mantido por Indica Aracati e visa conectar clientes e profissionais de Aracati-CE de forma transparente e segura.
+                </p>
+                <div>
+                  <h4 className="font-bold text-gray-900 text-xs">1. Coleta de Dados</h4>
+                  <p className="text-gray-500 font-medium text-[11.5px] mt-0.5">
+                    Os profissionais que desejam divulgar seus serviços compartilham voluntariamente Nome, Profissão, Bairro e WhatsApp. Estes dados são armazenados de forma pública no aplicativo.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-gray-900 text-xs">2. Publicidade (AdMob)</h4>
+                  <p className="text-gray-500 font-medium text-[11.5px] mt-0.5">
+                    Este aplicativo exibe anúncios reais providos pelo Google AdMob para monetização. O Google pode utilizar identificadores exclusivos de dispositivo ou cookies para veicular anúncios customizados aos usuários.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-gray-900 text-xs">3. Links de Contato</h4>
+                  <p className="text-gray-500 font-medium text-[11.5px] mt-0.5">
+                    Os usuários entram em contato direto com os profissionais através de links para o WhatsApp. O aplicativo não faz intermediação e não armazena mensagens ou dados dessas interações.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-gray-900 text-xs">4. Exclusão de Dados</h4>
+                  <p className="text-gray-500 font-medium text-[11.5px] mt-0.5">
+                    Se você cadastrou seu perfil e deseja atualizá-lo ou removê-lo de forma definitiva de nosso banco de dados, basta enviar um e-mail com a sua solicitação para <span className="font-semibold text-blue-600">indicaaracati@gmail.com</span>. Excluiremos suas informações de imediato.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowPrivacyPolicy(false)}
+                className="w-full mt-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[13px] rounded-lg transition-colors cursor-pointer shrink-0 uppercase shadow-md"
+              >
+                Entendi, Fechar
               </button>
             </div>
           </div>

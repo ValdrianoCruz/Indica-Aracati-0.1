@@ -123,77 +123,14 @@ class _HomeScreenState extends State<HomeScreen> {
   // Profissionais estáticos padrão do edital
   final List<Professional> _initialProfessionals = [];
 
-  int _currentAdIndex = 0;
-  Timer? _adTimer;
-  BannerAd? _bannerAd;
-  bool _isBannerAdLoaded = false;
-  
-  final List<Map<String, String>> _mockAds = [
-    {
-      "title": "🚀 Quer destacar sua empresa aqui?",
-      "desc": "Apareça no topo para milhares de clientes em Aracati!",
-      "btn": "Anunciar"
-    },
-    {
-      "title": "🍕 Pizzaria Delícia de Aracati",
-      "desc": "Melhor pizza da região! Tele-entrega no Centro e bairros.",
-      "btn": "Pedir"
-    },
-    {
-      "title": "🛠️ Dr. Faz Tudo Aracati",
-      "desc": "Instalação, elétrica e pequenos reparos rápidos. Chame!",
-      "btn": "Chamar"
-    },
-    {
-      "title": "⚡ Aracati Energia Solar",
-      "desc": "Economize até 95% na sua fatura mensal. Contate-nos!",
-      "btn": "Simular"
-    }
-  ];
-
-  void _initAdMobBanner() {
-    try {
-      _bannerAd = BannerAd(
-        adUnitId: 'ca-app-pub-8462146539404027/2392078829',
-        request: const AdRequest(),
-        size: AdSize.banner,
-        listener: BannerAdListener(
-          onAdLoaded: (ad) {
-            if (mounted) {
-              setState(() {
-                _isBannerAdLoaded = true;
-              });
-            }
-          },
-          onAdFailedToLoad: (ad, err) {
-            debugPrint('Falha ao carregar AdMob Real: ${err.message}');
-            ad.dispose();
-          },
-        ),
-      )..load();
-    } catch (e) {
-      debugPrint('Erro ao inicializar BannerAd: $e');
-    }
-  }
-
   @override
   void initState() {
     super.initState();
     _loadStoredProfessionals();
-    _initAdMobBanner();
-    _adTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (mounted) {
-        setState(() {
-          _currentAdIndex = (_currentAdIndex + 1) % _mockAds.length;
-        });
-      }
-    });
   }
 
   @override
   void dispose() {
-    _adTimer?.cancel();
-    _bannerAd?.dispose();
     super.dispose();
   }
 
@@ -284,6 +221,84 @@ class _HomeScreenState extends State<HomeScreen> {
   // Recarrega a tela principal com dados atualizados após um retorno de cadastro
   Future<void> _refreshData() async {
     await _loadStoredProfessionals();
+  }
+
+  // Mostra Diálogo da Política de Privacidade
+  void _showPrivacyPolicyDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          title: const Text(
+            "Política de Privacidade",
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Text(
+                  "Este aplicativo é mantido por Indica Aracati e visa conectar clientes e profissionais de Aracati-CE de forma transparente e segura.",
+                  style: TextStyle(fontSize: 12.5, color: Color(0xFF333333)),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  "1. Coleta de Dados",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF111111)),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  "Os profissionais que desejam divulgar seus serviços compartilham voluntariamente Nome, Profissão, Bairro e WhatsApp. Estes dados são armazenados de forma pública no aplicativo.",
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF555555)),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  "2. Publicidade (AdMob)",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF111111)),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  "Este aplicativo exibe anúncios reais providos pelo Google AdMob para monetização. O Google pode processar identificadores exclusivos do dispositivo para exibir campanhas personalizadas.",
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF555555)),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  "3. Links de Contato",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF111111)),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  "Os usuários se comunicam diretamente pelo WhatsApp com os profissionais. O aplicativo não faz intermediação e não armazena o teor dessas conversas.",
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF555555)),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  "4. Exclusão de Dados",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF111111)),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  "Se você cadastrou seu perfil e quer excluí-lo ou atualizá-lo de forma permanente, basta enviar um e-mail com a sua solicitação para indicaaracati@gmail.com. Suas informações serão removidas imediatamente.",
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF555555)),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text(
+                "ENTENDI / FECHAR",
+                style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   // 3. Funcionalidade: Botões "Chamar no WhatsApp"
@@ -744,29 +759,29 @@ class _HomeScreenState extends State<HomeScreen> {
     // Fundo da tela: branco #FFFFFF
     return Scaffold(
       backgroundColor: const Color(0xFFFFFFFF),
-      // 2. Cabeçalho: Barra laranja #FF6B00, altura 80px
+      // 2. Cabeçalho: Barra laranja #FF6B00, altura 54px
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(80.0),
+        preferredSize: const Size.fromHeight(54.0),
         child: Container(
           color: const Color(0xFFFF6B00),
           alignment: Alignment.center,
-          padding: const EdgeInsets.only(top: 25.0, left: 15.0, right: 15.0),
+          padding: const EdgeInsets.only(top: 10.0, left: 12.0, right: 12.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(width: 44), // Balanço estético
-              // Texto "INDICA ARACATI" cor branca #FFFFFF, tamanho 24, negrito, centralizado
+              const SizedBox(width: 40),
+              // Texto "INDICA ARACATI"
               const Text(
                 "INDICA ARACATI",
                 style: TextStyle(
                   color: Color(0xFFFFFFFF),
-                  fontSize: 24.0,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
+                  fontSize: 18.0,
+                  fontWeight: FontWeight.extrabold,
+                  letterSpacing: 1.1,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.security, color: Colors.white),
+                icon: const Icon(Icons.security, color: Colors.white, size: 20),
                 tooltip: "Dicas de Segurança",
                 onPressed: () => _showScamAlert(context),
               )
@@ -780,24 +795,22 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // 3. Abaixo do cabeçalho: Espaçamento 15px
-                  const SizedBox(height: 15.0),
+                  const SizedBox(height: 8.0),
 
                   // 4. Botão principal: "QUERO ME CADASTRAR - 100% GRÁTIS"
                   Center(
                     child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.90, // largura 90%
-                      height: 50.0, // altura 50px
+                      width: MediaQuery.of(context).size.width * 0.94,
+                      height: 38.0,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF6B00), // Cor do fundo
+                          backgroundColor: const Color(0xFFFF6B00),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10.0), // cantos arredondados 10px
+                            borderRadius: BorderRadius.circular(6.0),
                           ),
-                          elevation: 3,
+                          elevation: 1,
                         ),
                         onPressed: () async {
-                          // Abre a Tela_Cadastro e atualiza a lista se houver retorno bem-sucedido
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(builder: (context) => const CadastroScreen()),
@@ -809,8 +822,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: const Text(
                           "QUERO ME CADASTRAR - 100% GRÁTIS",
                           style: TextStyle(
-                            color: Colors.white, // cor texto branco
-                            fontSize: 13.5,
+                            color: Colors.white,
+                            fontSize: 12.0,
                             fontWeight: FontWeight.extrabold,
                           ),
                           textAlign: TextAlign.center,
@@ -819,25 +832,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // 5. Abaixo do botão: Espaçamento 15px
-                  const SizedBox(height: 15.0),
+                  const SizedBox(height: 8.0),
 
-                  // 6. Rótulo: "Profissionais em destaque:", tamanho 18, negrito, cor #333333
+                  // 6. Rótulo: "Catálogo de Profissionais:"
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "Profissionais em destaque:",
+                        "Catálogo de Profissionais:",
                         style: const TextStyle(
-                          fontSize: 18.0,
+                          fontSize: 14.0,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF333333),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10.0),
+                  const SizedBox(height: 6.0),
 
                   // LISTA DINÂMICA DE CARDS DE PROFISSIONAIS
                   ListView.builder(
@@ -857,19 +869,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Construtor visual de Card que respeita estritamente o edital da tela inicial
+  // Construtor visual de Card que respeita a padronização compacta da tela
   Widget _buildProfessionalCard(BuildContext context, Professional prof) {
-    // Container branco, borda cinza claro #E0E0E0, cantos 8px, largura 90%, padding 15px
     return Container(
-      width: MediaQuery.of(context).size.width * 0.90,
-      margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
-      padding: const EdgeInsets.all(15.0),
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
+      padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        color: Colors.white, // Container branco
-        border: Border.all(color: const Color(0xFFE0E0E0)), // borda cinza claro
-        borderRadius: BorderRadius.circular(8.0), // cantos 8px
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(8.0),
         boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 1))
+          BoxShadow(color: Colors.black12, blurRadius: 3, offset: Offset(0, 1))
         ],
       ),
       child: Column(
@@ -877,8 +888,8 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Rótulo 1: "[Nome] - [Profissão]" tamanho 16, negrito, cor #000000
               Expanded(
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -888,9 +899,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       "${prof.name} - ${prof.occupation}",
                       style: const TextStyle(
-                        fontSize: 16.0,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF000000),
+                        color: Color(0xFF111827),
                       ),
                     ),
                     if (prof.registrationCode != null)
@@ -904,7 +915,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Text(
                           "Nº ${prof.registrationCode}",
                           style: const TextStyle(
-                            fontSize: 10.0,
+                            fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFFFF6B00),
                           ),
@@ -913,91 +924,89 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, py: 1.5),
-                decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(3)),
-                child: const Text("RECOMENDADO", style: TextStyle(color: Color(0xFF64748B), fontSize: 9, fontWeight: FontWeight.bold)),
-              ),
             ],
           ),
           const SizedBox(height: 4.0),
 
-          // Rótulo 2: "⭐ [Nota] | [Avaliações] avaliações | [Bairro]" tamanho 14, cor #666666
+          // Rótulo 2: ⭐ 4.8 • 15 avaliações • Bairro
           Text(
-            "⭐ ${prof.rating} | ${prof.reviewsCount} avaliações | ${prof.location}",
+            "⭐ ${prof.rating} • ${prof.reviewsCount} avaliações • ${prof.location}",
             style: const TextStyle(
-              fontSize: 14.0,
-              color: Color(0xFF666666),
+              fontSize: 12.0,
+              color: Color(0xFF4B5563),
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 12.0),
+          const SizedBox(height: 10.0),
 
-          // Botões do Profissional
-          // Botão 1: "Chamar no WhatsApp" cor de fundo #25D366FF, cor texto branco, largura 100%, altura 45px
+          // Botão WhatsApp
           SizedBox(
             width: double.infinity,
-            height: 45.0,
-            child: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF25D366),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0)),
-            ).onPressed(
+            height: 40.0,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF25D366),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0)),
+                elevation: 0,
+              ),
               onPressed: () => _launchWhatsApp(prof),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Text("💬 ", style: TextStyle(fontSize: 16)),
+                  Text("💬 ", style: TextStyle(fontSize: 14)),
                   Text(
                     "Chamar no WhatsApp",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 8.0),
+          const SizedBox(height: 6.0),
 
           // Botões 2 e 3 lado a lado
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Botão 2: "⭐ Avaliar Maria" cor fundo #FFA500, cor texto branco, largura 48%, altura 40px
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.40,
-                height: 40.0,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFA500),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0)),
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  ),
-                  onPressed: () => _showRateDialog(prof),
-                  child: Text(
-                    "⭐ Avaliar ${prof.name.split(' ')[0]}",
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.5),
-                    overflow: TextOverflow.ellipsis,
+              Expanded(
+                child: SizedBox(
+                  height: 36.0,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFFFA500),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0)),
+                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                      elevation: 0,
+                    ),
+                    onPressed: () => _showRateDialog(prof),
+                    child: Text(
+                      "⭐ Avaliar ${prof.name.split(' ')[0]}",
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.0),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
-
-              // Botão 3: "⚠️ Denunciar" cor fundo #D32F2FFF, cor texto branco, largura 48%, altura 40px
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.40,
-                height: 40.0,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD32F2F),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0)),
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  ),
-                  onPressed: () => _showDenounceOptions(context, prof),
-                  child: const Text(
-                    "⚠️ Denunciar",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.5),
+              const SizedBox(width: 6.0),
+              Expanded(
+                child: SizedBox(
+                  height: 36.0,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD32F2F),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0)),
+                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                      elevation: 0,
+                    ),
+                    onPressed: () => _showDenounceOptions(context, prof),
+                    child: const Text(
+                      "⚠️ Denunciar",
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.0),
+                    ),
                   ),
                 ),
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -1010,65 +1019,50 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // RODAPÉ DE SUPORTE - 3 BOTÕES LADO A LADO (LARGURA 30% CADA)
+          // RODAPÉ DE SUPORTE - 2 BOTÕES LADO A LADO
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10.0),
+            padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 12.0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                // 1. Botão "💬 Sugestões" cor #2196F3FF, texto branco
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.30,
-                  height: 42,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2196F3),
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    ),
-                    onPressed: _launchSuggestions,
-                    child: const Text(
-                      "💬 Sugestões",
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-
-                // 2. Botão "🛡️ Cuidado com Golpes" cor #FF6B00FF, texto branco
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.30,
-                  height: 42,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF6B00),
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    ),
-                    onPressed: () => _showScamAlert(context),
-                    child: const Text(
-                      "🛡️ Golpes",
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
-                      textAlign: TextAlign.center,
+                // 1. Botão "💬 Sugestões"
+                Expanded(
+                  child: SizedBox(
+                    height: 32,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF4F46E5),
+                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        elevation: 0,
+                      ),
+                      onPressed: _launchSuggestions,
+                      child: const Text(
+                        "💬 Sugestões",
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 9.5),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
 
-                // 3. Botão "⭐ Avaliar o App" cor #4CAF50FF, texto branco
-                SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.30,
-                  height: 42,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4CAF50),
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                    ),
-                    onPressed: _launchRateApp,
-                    child: const Text(
-                      "⭐ Avaliar App",
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
-                      textAlign: TextAlign.center,
+                // 2. Botão "🛡️ Cuidado com Golpes"
+                Expanded(
+                  child: SizedBox(
+                    height: 32,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF4F46E5),
+                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                        elevation: 0,
+                      ),
+                      onPressed: () => _showScamAlert(context),
+                      child: const Text(
+                        "🛡️ Cuidado com Golpes",
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 9.5),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
@@ -1076,122 +1070,34 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // RODAPÉ COM ANÚNCIO (Inicializa o AdMob real do Google e exibe se carregado, com fallback rotativo)
-          Container(
-            height: 52,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF7F7F7),
-              border: Border(
-                top: BorderSide(color: Color(0xFFE2E8F0)),
-                bottom: BorderSide(color: Color(0xFFE2E8F0)),
-              ),
-            ),
-            width: double.infinity,
-            alignment: Alignment.center,
-            child: _isBannerAdLoaded && _bannerAd != null
-                ? SizedBox(
-                    width: _bannerAd!.size.width.toDouble(),
-                    height: _bannerAd!.size.height.toDouble(),
-                    child: AdWidget(ad: _bannerAd!),
-                  )
-                : Stack(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-                        child: Row(
-                          children: [
-                            // Google Ad badge
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFC107),
-                                    borderRadius: BorderRadius.circular(2),
-                                    border: Border.all(color: const Color(0xFFFFB300)),
-                                  ),
-                                  child: const Text(
-                                    "ANÚNCIO",
-                                    style: TextStyle(color: Colors.black, fontSize: 7.5, fontWeight: FontWeight.bold, height: 1.0),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                const Text(
-                                  "AdMob",
-                                  style: TextStyle(color: Color(0xFF888888), fontSize: 6.5, fontWeight: FontWeight.bold, height: 1.0),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 10),
-                            // Dynamic Ad Content text
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _mockAds[_currentAdIndex]["title"]!,
-                                    style: const TextStyle(color: Color(0xFF030712), fontSize: 10.0, fontWeight: FontWeight.bold),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 1),
-                                  Text(
-                                    _mockAds[_currentAdIndex]["desc"]!,
-                                    style: const TextStyle(color: Color(0xFF6B7280), fontSize: 8.5),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            // Simulated Action Button
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFF6FF),
-                                border: Border.all(color: const Color(0xFFBFDBFE)),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                _mockAds[_currentAdIndex]["btn"]!,
-                                style: const TextStyle(color: Color(0xFF2563EB), fontSize: 9.5, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Regulatory compliance disclosure in tiny monospace text at the absolute bottom edge of the banner
-                      Positioned(
-                        bottom: 2,
-                        left: 12,
-                        right: 12,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: const [
-                            Text(
-                              "App ID: ca-app-pub-8462146539404027~9486146382",
-                              style: TextStyle(color: Color(0xFFA3A3A3), fontSize: 5.5, fontFamily: 'monospace', height: 1.0),
-                            ),
-                            Text(
-                              "Banner ID: ca-app-pub-8462146539404027/2392078829",
-                              style: TextStyle(color: Color(0xFFA3A3A3), fontSize: 5.5, fontFamily: 'monospace', height: 1.0),
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
-          ),
-
           // RODAPÉ DIREITOS
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 4.0),
+            padding: const EdgeInsets.symmetric(vertical: 6.0),
             color: Colors.white,
-            child: const Text(
-              "© 2026 Indica Aracati - Direitos reservados para Valdriano Cruz",
-              style: TextStyle(fontSize: 11, color: Color(0xFF999999), fontWeight: FontWeight.w500),
-              textAlign: TextAlign.center,
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  "© 2026 Indica Aracati - Direitos reservados para Indica Aracati",
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF999999), fontWeight: FontWeight.w500),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 3),
+                GestureDetector(
+                  onTap: _showPrivacyPolicyDialog,
+                  child: const Text(
+                    "Política de Privacidade",
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: Color(0xFF2563EB),
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 2),
