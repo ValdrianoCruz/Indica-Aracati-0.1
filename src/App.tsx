@@ -57,41 +57,45 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState('13:36');
 
-  // Load local database on initialization
-  useEffect(() => {
-    let dynamicProfessionals: Professional[] = [];
-    let ratingOverrides: Record<string, { rating: number; reviewsCount: number }> = {};
-    
-    try {
-      const saved = localStorage.getItem('indica_aracati_professionals');
-      if (saved) {
-        dynamicProfessionals = JSON.parse(saved);
-      }
-    } catch (e) {
-      console.warn('localStorage is blocked or unavailable:', e);
-    }
-
-    // Ensure all dynamic professionals have a registrationCode
-    let modifiedDynamic = false;
-    const len = dynamicProfessionals.length;
-    for (let i = 0; i < len; i++) {
-      const idx = len - 1 - i; // oldest is i = 0, so idx = len - 1
-      const prof = dynamicProfessionals[idx];
-      if (!prof.registrationCode) {
-        const numStr = String(i + 1).padStart(2, '0');
-        prof.registrationCode = numStr;
-        modifiedDynamic = true;
-      }
-    }
-
-    if (modifiedDynamic) {
+    // Load local database on initialization
+    useEffect(() => {
+      let dynamicProfessionals: Professional[] = [];
+      let ratingOverrides: Record<string, { rating: number; reviewsCount: number }> = {};
+      
       try {
-        localStorage.setItem('indica_aracati_professionals', JSON.stringify(dynamicProfessionals));
-        localStorage.setItem('indica_aracati_registration_counter', String(len));
+        const saved = localStorage.getItem('indica_aracati_professionals');
+        if (saved) {
+          dynamicProfessionals = JSON.parse(saved);
+        }
       } catch (e) {
-        console.warn('Could not save updated codes:', e);
+        console.warn('localStorage is blocked or unavailable:', e);
       }
-    }
+
+      // Filter out user 03 / registrationCode 03
+      dynamicProfessionals = dynamicProfessionals.filter(
+        p => p.registrationCode !== '03' && p.registrationCode !== '3' && p.id !== '03' && p.id !== '3' && !p.name.toLowerCase().includes('usuário 03') && !p.name.toLowerCase().includes('usuario 03')
+      );
+
+      // Ensure all dynamic professionals have a registrationCode
+      let modifiedDynamic = true;
+      const len = dynamicProfessionals.length;
+      for (let i = 0; i < len; i++) {
+        const idx = len - 1 - i; // oldest is i = 0, so idx = len - 1
+        const prof = dynamicProfessionals[idx];
+        if (!prof.registrationCode) {
+          const numStr = String(i + 1).padStart(2, '0');
+          prof.registrationCode = numStr;
+          modifiedDynamic = true;
+        }
+      }
+
+      if (modifiedDynamic) {
+        try {
+          localStorage.setItem('indica_aracati_professionals', JSON.stringify(dynamicProfessionals));
+        } catch (e) {
+          console.warn('Could not save updated list:', e);
+        }
+      }
 
     try {
       const savedRatings = localStorage.getItem('indica_aracati_ratings');
@@ -465,6 +469,16 @@ export default function App() {
 
   // Apply real-time query filtering across data
   const filteredProfessionals = professionals.filter(p => {
+    if (
+      p.registrationCode === '03' ||
+      p.registrationCode === '3' ||
+      p.id === '03' ||
+      p.id === '3' ||
+      p.name.toLowerCase().includes('usuário 03') ||
+      p.name.toLowerCase().includes('usuario 03')
+    ) {
+      return false;
+    }
     const term = searchTerm.toLowerCase();
     return p.name.toLowerCase().includes(term) || 
            p.occupation.toLowerCase().includes(term) ||

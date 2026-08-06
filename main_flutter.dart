@@ -148,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final List<dynamic> decodedList = jsonDecode(savedJson);
         loadedDynamic = decodedList
             .map((item) => Professional.fromMap(Map<String, dynamic>.from(item)))
+            .where((p) => p.registrationCode != '03' && p.registrationCode != '3' && p.id != '03' && p.id != '3' && !p.name.toLowerCase().contains('usuário 03') && !p.name.toLowerCase().contains('usuario 03'))
             .toList();
 
         // Sequential code backfill representation
