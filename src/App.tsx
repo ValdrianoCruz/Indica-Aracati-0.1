@@ -508,13 +508,13 @@ export default function App() {
         {currentScreen === 'Home' ? (
           /* Main Screen Header: Standard mobile app bar size, scaled for density */
           <header id="screen-home-header" className="h-[54px] bg-[#FF6B00] flex items-center justify-between px-3.5 shrink-0 shadow-xs relative">
-            <div className="w-7"></div>
+            <PWAInstallButton />
             <h1 className="text-white text-[18px] font-extrabold tracking-wider text-center flex-1 uppercase">
               INDICA ARACATI
             </h1>
             <button
               onClick={() => setShowScamWarning(true)}
-              className="p-1 rounded-full bg-orange-700/20 hover:bg-orange-800/30 text-white transition-all cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-orange-700/20 hover:bg-orange-800/30 text-white transition-all cursor-pointer shrink-0"
               title="Aviso contra golpes e dicas"
             >
               <ShieldAlert className="w-5 h-5" />
@@ -557,9 +557,6 @@ export default function App() {
                   <span>QUERO ME CADASTRAR - 100% GRÁTIS</span>
                 </button>
               </div>
-
-              {/* In-app PWA install prompt (shown on Android Chrome / iOS Safari when not installed) */}
-              <PWAInstallButton />
 
               {/* Extra Senior Advisory support helper */}
               <div className="bg-orange-50/60 p-1.5 px-2.5 rounded-md border border-orange-100 flex items-center gap-1.5 text-[11px] text-orange-900 leading-tight mb-2">
