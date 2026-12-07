@@ -17,6 +17,8 @@ import {
   Briefcase
 } from 'lucide-react';
 import { Professional, DenounceReason } from './types';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
   // Screen routing state: 'Home' or 'Cadastro'
@@ -534,6 +536,9 @@ export default function App() {
           </header>
         )}
 
+        {/* OFFLINE BANNER WHEN DISCONNECTED */}
+        <OfflineIndicator />
+
         {/* APP MAIN BODY CONTENT SWITCH */}
         <div className="flex-1 overflow-y-auto flex flex-col bg-white">
           
@@ -552,6 +557,9 @@ export default function App() {
                   <span>QUERO ME CADASTRAR - 100% GRÁTIS</span>
                 </button>
               </div>
+
+              {/* In-app PWA install prompt (shown on Android Chrome / iOS Safari when not installed) */}
+              <PWAInstallButton />
 
               {/* Extra Senior Advisory support helper */}
               <div className="bg-orange-50/60 p-1.5 px-2.5 rounded-md border border-orange-100 flex items-center gap-1.5 text-[11px] text-orange-900 leading-tight mb-2">
