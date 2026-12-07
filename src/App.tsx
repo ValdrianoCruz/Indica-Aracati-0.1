@@ -73,13 +73,8 @@ export default function App() {
         console.warn('localStorage is blocked or unavailable:', e);
       }
 
-      // Filter out user 03 / registrationCode 03
-      dynamicProfessionals = dynamicProfessionals.filter(
-        p => p.registrationCode !== '03' && p.registrationCode !== '3' && p.id !== '03' && p.id !== '3' && !p.name.toLowerCase().includes('usuário 03') && !p.name.toLowerCase().includes('usuario 03')
-      );
-
-      // Ensure all dynamic professionals have a registrationCode
-      let modifiedDynamic = true;
+      // Ensure all dynamic professionals have a registrationCode before filtering
+      let modifiedDynamic = false;
       const len = dynamicProfessionals.length;
       for (let i = 0; i < len; i++) {
         const idx = len - 1 - i; // oldest is i = 0, so idx = len - 1
@@ -89,6 +84,105 @@ export default function App() {
           prof.registrationCode = numStr;
           modifiedDynamic = true;
         }
+      }
+
+      // One-time deletion of profile 01 from localStorage
+      let deleted01Done = false;
+      try {
+        deleted01Done = localStorage.getItem('indica_aracati_deleted_01') === 'true';
+      } catch (e) {
+        console.warn('localStorage is blocked or unavailable:', e);
+      }
+
+      if (!deleted01Done) {
+        let maxNum = 1;
+        for (const p of dynamicProfessionals) {
+          const parsed = parseInt(p.registrationCode || '0', 10);
+          if (!Number.isNaN(parsed) && parsed > maxNum) {
+            maxNum = parsed;
+          }
+        }
+        try {
+          const savedCounter = parseInt(localStorage.getItem('indica_aracati_registration_counter') || '0', 10);
+          const nextBase = Math.max(Number.isNaN(savedCounter) ? 0 : savedCounter, maxNum, 1);
+          localStorage.setItem('indica_aracati_registration_counter', String(nextBase));
+        } catch (e) {
+          console.warn('Could not update registration counter:', e);
+        }
+
+        const beforeCount = dynamicProfessionals.length;
+        dynamicProfessionals = dynamicProfessionals.filter(
+          p =>
+            p.registrationCode !== '01' &&
+            p.registrationCode !== '1' &&
+            p.id !== '01' &&
+            p.id !== '1' &&
+            !p.name.toLowerCase().includes('usuário 01') &&
+            !p.name.toLowerCase().includes('usuario 01')
+        );
+        if (dynamicProfessionals.length !== beforeCount) {
+          modifiedDynamic = true;
+        }
+
+        try {
+          localStorage.setItem('indica_aracati_deleted_01', 'true');
+        } catch (e) {
+          console.warn('Could not persist deletion flag:', e);
+        }
+      }
+
+      // One-time deletion of profile 02 from localStorage
+      let deleted02Done = false;
+      try {
+        deleted02Done = localStorage.getItem('indica_aracati_deleted_02') === 'true';
+      } catch (e) {
+        console.warn('localStorage is blocked or unavailable:', e);
+      }
+
+      if (!deleted02Done) {
+        let maxNum = 2;
+        for (const p of dynamicProfessionals) {
+          const parsed = parseInt(p.registrationCode || '0', 10);
+          if (!Number.isNaN(parsed) && parsed > maxNum) {
+            maxNum = parsed;
+          }
+        }
+        try {
+          const savedCounter = parseInt(localStorage.getItem('indica_aracati_registration_counter') || '0', 10);
+          const nextBase = Math.max(Number.isNaN(savedCounter) ? 0 : savedCounter, maxNum, 2);
+          localStorage.setItem('indica_aracati_registration_counter', String(nextBase));
+        } catch (e) {
+          console.warn('Could not update registration counter:', e);
+        }
+
+        const before02Count = dynamicProfessionals.length;
+        dynamicProfessionals = dynamicProfessionals.filter(
+          p =>
+            p.registrationCode !== '02' &&
+            p.registrationCode !== '2' &&
+            p.id !== '02' &&
+            p.id !== '2' &&
+            !p.name.toLowerCase().includes('usuário 02') &&
+            !p.name.toLowerCase().includes('usuario 02')
+        );
+        if (dynamicProfessionals.length !== before02Count) {
+          modifiedDynamic = true;
+        }
+
+        try {
+          localStorage.setItem('indica_aracati_deleted_02', 'true');
+        } catch (e) {
+          console.warn('Could not persist deletion flag:', e);
+        }
+      }
+
+      // Filter out user 03 / registrationCode 03
+      const before03Count = dynamicProfessionals.length;
+      dynamicProfessionals = dynamicProfessionals.filter(
+        p => p.registrationCode !== '03' && p.registrationCode !== '3' && p.id !== '03' && p.id !== '3' && !p.name.toLowerCase().includes('usuário 03') && !p.name.toLowerCase().includes('usuario 03')
+      );
+      if (dynamicProfessionals.length !== before03Count) {
+        modifiedDynamic = true;
       }
 
       if (modifiedDynamic) {
